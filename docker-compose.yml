@@ -1,0 +1,117 @@
+
+services:
+
+  # ==========================================
+  # 1. MongoDB Database
+  # ==========================================
+  mongodb:
+    image: mongo:6
+    container_name: shopnow-mongodb
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:27018:27017"
+
+    volumes:
+      - mongodb_data:/data/db
+
+    environment:
+      MONGO_INITDB_DATABASE: shopnow
+
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - shopnow-network
+
+
+  # ==========================================
+  # 2. Backend API
+  # ==========================================
+  backend:
+    image: shopnow-backend:1.0
+    container_name: shopnow-backend
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/shopnow
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+    networks:
+      - shopnow-network
+
+
+  # ==========================================
+  # 3. Customer Frontend
+  # ==========================================
+  frontend:
+    image: shopnow-frontend:1.0
+    container_name: shopnow-frontend
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:80:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - shopnow-network
+
+
+  # ==========================================
+  # 4. Admin Frontend
+  # ==========================================
+  admin:
+    image: shopnow-admin:1.0
+    container_name: shopnow-admin
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - shopnow-network
+
+
+# ==========================================
+# Persistent Storage
+# ==========================================
+volumes:
+  mongodb_data:
+
+
+# ==========================================
+# Docker Network
+# ==========================================
+networks:
+  shopnow-network:
+    driver: bridge

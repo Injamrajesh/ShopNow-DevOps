@@ -1,0 +1,42 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+vault-password*
+**/vault.yml
+**/vault.yaml
+
+# Node.js
+node_modules/
+build/
+dist/
+coverage/
+
+# Logs
+*.log
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+
+
+# Temporary Docker build contexts
+docker/frontend/build-context/
+docker/admin/build-context/
