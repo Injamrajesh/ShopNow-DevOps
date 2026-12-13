@@ -28,6 +28,16 @@ pipeline {
                 sh 'docker info'
             }
         }
+stage('Docker Build Environment Check') {
+    steps {
+        echo 'Checking available disk space'
+
+        sh 'df -h /'
+        sh 'docker system df'
+
+        echo 'Docker build environment inspection completed'
+    }
+}
 
         stage('Repository Checkout Verification') {
     steps {
