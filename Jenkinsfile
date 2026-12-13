@@ -1,0 +1,103 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Jenkins Environment Check') {
+            steps {
+                echo 'ShopNow CI/CD Pipeline Started'
+                sh 'whoami'
+                sh 'pwd'
+                sh 'uname -a'
+            }
+        }
+
+        stage('DevOps Tools Check') {
+            steps {
+                echo 'Checking available DevOps tools'
+                sh 'docker --version || true'
+                sh 'git --version || true'
+                sh 'terraform --version || true'
+                sh 'ansible --version || true'
+                sh 'kubectl version --client || true'
+            }
+        }
+
+        stage('Docker Access Check') {
+            steps {
+                echo 'Checking Docker daemon access'
+                sh 'docker info'
+            }
+        }
+
+        stage('Checkout ShopNow DevOps Repository') {
+            steps {
+                echo 'Cleaning previous workspace files'
+                deleteDir()
+
+                echo 'Checking out complete ShopNow project'
+                git branch: 'main',
+                    url: 'https://github.com/Injamrajesh/ShopNow-DevOps.git'
+
+                sh 'echo "Repository checkout successful"'
+                sh 'ls -la'
+            }
+        }
+
+        stage('Application Structure Check') {
+            steps {
+                echo 'Inspecting application structure'
+                sh 'test -f frontend/package.json'
+                sh 'test -f backend/package.json'
+                sh 'test -f admin/package.json'
+                sh 'test -f backend/server.js'
+                echo 'All application source files found'
+            }
+        }
+
+        stage('DevOps Configuration Check') {
+            steps {
+                echo 'Inspecting DevOps configuration'
+                sh 'test -f docker-compose.yml'
+                sh 'test -f docker/frontend/Dockerfile'
+                sh 'test -f docker/backend/Dockerfile'
+                sh 'test -f docker/admin/Dockerfile'
+                sh 'test -f docker/frontend/default.conf'
+                sh 'test -f docker/admin/default.conf'
+                echo 'All DevOps configuration files found'
+            }
+        }
+
+        stage('Docker Build Context Validation') {
+            steps {
+                echo 'Validating Docker build context files'
+
+                // Frontend
+                sh 'test -f frontend/package.json'
+                sh 'test -f frontend/package-lock.json'
+                sh 'test -d frontend/src'
+                sh 'test -d frontend/public'
+                sh 'test -f docker/frontend/Dockerfile'
+                sh 'test -f docker/frontend/default.conf'
+                echo 'Frontend build context validation successful'
+
+                // Backend
+                sh 'test -f backend/package.json'
+                sh 'test -f backend/package-lock.json'
+                sh 'test -f backend/server.js'
+                sh 'test -f docker/backend/Dockerfile'
+                echo 'Backend build context validation successful'
+
+                // Admin
+                sh 'test -f admin/package.json'
+                sh 'test -f admin/package-lock.json'
+                sh 'test -d admin/src'
+                sh 'test -d admin/public'
+                sh 'test -f docker/admin/Dockerfile'
+                sh 'test -f docker/admin/default.conf'
+                echo 'Admin build context validation successful'
+
+                echo 'All Docker build contexts are ready'
+            }
+        }
+    }
+}
