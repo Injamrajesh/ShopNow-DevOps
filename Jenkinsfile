@@ -29,19 +29,17 @@ pipeline {
             }
         }
 
-        stage('Checkout ShopNow DevOps Repository') {
-            steps {
-                echo 'Cleaning previous workspace files'
-                deleteDir()
+        stage('Repository Checkout Verification') {
+    steps {
+        echo 'Verifying Jenkins SCM checkout'
 
-                echo 'Checking out complete ShopNow project'
-                git branch: 'main',
-                    url: 'https://github.com/Injamrajesh/ShopNow-DevOps.git'
+        sh 'git rev-parse --short HEAD'
+        sh 'test -f Jenkinsfile'
+        sh 'test -f docker-compose.yml'
 
-                sh 'echo "Repository checkout successful"'
-                sh 'ls -la'
-            }
-        }
+        echo 'Repository checkout verified successfully'
+    }
+}
 
         stage('Application Structure Check') {
             steps {
