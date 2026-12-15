@@ -225,6 +225,22 @@ stage('Docker Build Environment Check') {
                 '''
             }
         }
+        stage('Docker Admin Image Build') {
+            steps {
+                echo 'Building ShopNow admin Docker image'
+
+                sh '''
+                    set -eu
+
+                    docker build \
+                        -f docker/admin/Dockerfile \
+                        -t shopnow-admin:ci-${BUILD_NUMBER} \
+                        docker/admin/build-context
+                '''
+
+                echo 'Admin Docker image build completed'
+            }
+        }
 
 
 
