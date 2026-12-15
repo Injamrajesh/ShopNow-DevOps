@@ -107,5 +107,30 @@ stage('Docker Build Environment Check') {
                 echo 'All Docker build contexts are ready'
             }
         }
+
+        stage('Docker Build Context Preparation') {
+            steps {
+                echo 'Preparing frontend Docker build context'
+
+                sh '''
+                    set -eu
+
+                    mkdir -p docker/frontend/build-context
+                    cp frontend/package*.json docker/frontend/build-context/
+                    cp -r frontend/src frontend/public docker/frontend/build-context/
+                    cp docker/frontend/default.conf docker/frontend/build-context/
+
+                    mkdir -p docker/admin/build-context
+                    cp admin/package*.json docker/admin/build-context/
+                    cp -r admin/src admin/public docker/admin/build-context/
+                    cp docker/admin/default.conf docker/admin/build-context/
+
+                    echo "Frontend and Admin build contexts prepared"
+                '''
+
+                echo 'Docker build context preparation completed'
+            }
+        }
+
     }
 }
