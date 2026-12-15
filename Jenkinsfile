@@ -190,6 +190,24 @@ stage('Docker Build Environment Check') {
             }
         }
 
+        stage('Docker Frontend Image Build') {
+            steps {
+                echo 'Building ShopNow frontend Docker image'
+
+                sh '''
+                    set -eu
+
+                    docker build \
+                        -f docker/frontend/Dockerfile \
+                        -t shopnow-frontend:ci-${BUILD_NUMBER} \
+                        docker/frontend/build-context
+                '''
+
+                echo 'Frontend Docker image build completed'
+            }
+        }
+
+
 
 
 
