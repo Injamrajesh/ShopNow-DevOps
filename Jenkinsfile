@@ -128,9 +128,33 @@ stage('Docker Build Environment Check') {
                     echo "Frontend and Admin build contexts prepared"
                 '''
 
-                echo 'Docker build context preparation completed'
+                echo 'Verifying frontend Docker build context'
+                sh '''
+                    set -eu
+                    test -f docker/frontend/build-context/package.json
+                    test -f docker/frontend/build-context/package-lock.json
+                    test -d docker/frontend/build-context/src
+                    test -d docker/frontend/build-context/public
+                    test -f docker/frontend/build-context/default.conf
+                    echo "Frontend build context verification successful"
+                '''
+
+                echo 'Verifying admin Docker build context'
+                sh '''
+                    set -eu
+                    test -f docker/admin/build-context/package.json
+                    test -f docker/admin/build-context/package-lock.json
+                    test -d docker/admin/build-context/src
+                    test -d docker/admin/build-context/public
+                    test -f docker/admin/build-context/default.conf
+                    echo "Admin build context verification successful"
+                '''
+
+                echo 'All Docker build contexts verified successfully'
             }
         }
+
+
 
     }
 }
