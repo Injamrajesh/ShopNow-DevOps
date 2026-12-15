@@ -171,6 +171,26 @@ stage('Docker Build Environment Check') {
             }
         }
 
+        stage('Docker Backend Image Verification') {
+            steps {
+                echo 'Verifying backend Docker image'
+
+                sh '''
+                    set -eu
+
+                    docker image inspect shopnow-backend:ci-${BUILD_NUMBER} \
+                        --format 'Image: {{.RepoTags}} | Size: {{.Size}} bytes'
+
+                    echo 'Checking Docker resource usage'
+                    docker system df
+
+                    echo 'Checking available disk space'
+                    df -h /
+                '''
+            }
+        }
+
+
 
 
 
