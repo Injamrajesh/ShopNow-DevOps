@@ -154,6 +154,24 @@ stage('Docker Build Environment Check') {
             }
         }
 
+        stage('Docker Backend Image Build') {
+            steps {
+                echo 'Building ShopNow backend Docker image'
+
+                sh '''
+                    set -eu
+
+                    docker build \
+                        -f docker/backend/Dockerfile \
+                        -t shopnow-backend:ci-${BUILD_NUMBER} \
+                        backend
+                '''
+
+                echo 'Backend Docker image build completed'
+            }
+        }
+
+
 
 
     }
