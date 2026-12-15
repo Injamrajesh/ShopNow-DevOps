@@ -21,6 +21,20 @@ pipeline {
                 sh 'kubectl version --client || true'
             }
         }
+        stage('Trivy Availability Check') {
+            steps {
+                echo 'Checking Trivy security scanner availability'
+
+                sh '''
+                    if command -v trivy >/dev/null 2>&1; then
+                        echo 'Trivy is installed'
+                        trivy --version
+                    else
+                        echo 'Trivy is not installed on this Jenkins agent'
+                    fi
+                '''
+            }
+        }
 
         stage('Docker Access Check') {
             steps {
