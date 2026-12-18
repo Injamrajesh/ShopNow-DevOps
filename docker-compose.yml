@@ -33,7 +33,7 @@ services:
   # 2. Backend API
   # ==========================================
   backend:
-    image: shopnow-backend:1.0
+    image: shopnow-backend:1.3
     container_name: shopnow-backend
     restart: unless-stopped
 
