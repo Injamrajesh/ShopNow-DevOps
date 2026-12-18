@@ -273,5 +273,47 @@ stage('Docker Build Environment Check') {
                 '''
             }
         }
+        stage('Trivy Docker Image Security Scan') {
+            steps {
+                echo 'Scanning ShopNow Docker images for vulnerabilities'
+
+                sh '''
+                    set -eu
+
+                    mkdir -p trivy-reports
+
+                    echo "Scanning Backend Image"
+                    trivy image \
+                        --scanners vuln \
+                        --format json \
+                        --output trivy-reports/backend.json \
+                        shopnow-backend:ci-${BUILD_NUMBER}
+
+                    echo "Scanning Frontend Image"
+                    trivy image \
+                        --scanners vuln \
+                        --format json \
+                        --output trivy-reports/frontend.json \
+                        shopnow-frontend:ci-${BUILD_NUMBER}
+
+                    echo "Scanning Admin Image"
+                    trivy image \
+                        --scanners vuln \
+                        --format json \
+                        --output trivy-reports/admin.json \
+                        shopnow-admin:ci-${BUILD_NUMBER}
+
+                    echo "All image scans completed"
+                    ls -lh trivy-reports/
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'trivy-reports/*.json',
+                             fingerprint: true
+        }
     }
 }
