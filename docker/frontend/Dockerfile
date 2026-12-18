@@ -26,7 +26,8 @@ RUN npm run build
 # ==========================================
 
 FROM nginx:alpine AS runtime
-
+# Upgrade Alpine packages to patched versions
+RUN apk upgrade --no-cache
 # Copy React build output from Stage 1
 COPY --from=build /app/build /usr/share/nginx/html
 
