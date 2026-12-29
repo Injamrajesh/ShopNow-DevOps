@@ -308,6 +308,46 @@ stage('Docker Build Environment Check') {
                 '''
             }
         }
+        stage('Docker Hub Image Push') {
+            steps {
+                echo 'Publishing ShopNow images to Docker Hub'
+
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-shopnow-RI',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        set -eu
+			trap 'docker logout >/dev/null 2>&1 || true' EXIT
+
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            --username "$DOCKERHUB_USERNAME" \
+                            --password-stdin
+
+                        docker tag shopnow-backend:ci-${BUILD_NUMBER} \
+                            "$DOCKERHUB_USERNAME/shopnow-backend:ci-${BUILD_NUMBER}"
+
+                        docker tag shopnow-frontend:ci-${BUILD_NUMBER} \
+                            "$DOCKERHUB_USERNAME/shopnow-frontend:ci-${BUILD_NUMBER}"
+
+                        docker tag shopnow-admin:ci-${BUILD_NUMBER} \
+                            "$DOCKERHUB_USERNAME/shopnow-admin:ci-${BUILD_NUMBER}"
+
+                        docker push "$DOCKERHUB_USERNAME/shopnow-backend:ci-${BUILD_NUMBER}"
+                        docker push "$DOCKERHUB_USERNAME/shopnow-frontend:ci-${BUILD_NUMBER}"
+                        docker push "$DOCKERHUB_USERNAME/shopnow-admin:ci-${BUILD_NUMBER}"
+
+                        
+
+                        echo "All ShopNow images published successfully"
+                    '''
+                }
+            }
+        }
     }
 
     post {
